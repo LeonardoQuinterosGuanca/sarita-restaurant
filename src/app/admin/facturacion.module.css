@@ -1,0 +1,28 @@
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.numeros > div { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 14px; background: #fff; border: 1px solid #ddd8cd; }
+.numeros span { color: #5f5b54; font-size: 15px; }
+.numeros b { font-size: 28px; line-height: 1.15; }
+.numeros small { color: #5f5b54; font-size: 14px; }
+.numeros > .principal { background: #14301f; border-color: #14301f; color: #fff; }
+.numeros .principal span, .numeros .principal small { color: #cfe8d8; }
+.numeros .principal b { font-size: 36px; }
+.paneles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-items: start; }
+.panel { padding: 18px; border-radius: 14px; background: #fff; border: 1px solid #ddd8cd; }
+.panel h3 { margin: 0 0 10px; font-size: 18px; }
+.panel table { width: 100%; border-collapse: collapse; }
+.panel tr:hover { background: #f5f3ee; }
+.panel th { width: 40%; padding: 7px 10px 7px 0; text-align: left; font-weight: 600; font-size: 15px; }
+.panel th small { display: block; font-weight: 400; font-size: 13px; color: #5f5b54; }
+.pista i { display: block; height: 14px; border-radius: 0 4px 4px 0; background: #2a6f4b; }
+.monto { width: 1%; padding-left: 12px; text-align: right; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@keyframes crecer { from { transform: scaleX(0); } }
+@keyframes asomar { from { opacity: 0; transform: translateY(16px); } }
+.pista i { transform-origin: left; animation: crecer 0.8s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transition: width 0.5s; }
+.panel tr:nth-child(2) i { animation-delay: 0.23s; }
+.panel tr:nth-child(3) i { animation-delay: 0.31s; }
+.panel tr:nth-child(n + 4) i { animation-delay: 0.39s; }
+.numeros > div, .panel { animation: asomar 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.numeros > :nth-child(2) { animation-delay: 0.07s; }
+.numeros > :nth-child(3) { animation-delay: 0.14s; }
+.numeros > :nth-child(4) { animation-delay: 0.21s; }

@@ -1,0 +1,44 @@
+.grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.mesa { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 14px; background: #fff; border: 1px solid #ddd8cd; border-top: 6px solid #8e897f; }
+.mesa header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mesa header b { font-size: 24px; }
+.turno { padding: 4px 10px; border-radius: 99px; background: #1a1a1a; color: #fff; font-size: 14px; font-weight: 600; }
+.estado { margin: 0; font-weight: 600; }
+.linea { font-size: 14px; color: #5f5b54; border-top: 1px solid #ece8df; padding-top: 8px; }
+.linea ul { margin: 4px 0 0; padding-left: 18px; color: #1a1a1a; font-size: 15px; line-height: 1.5; }
+.mesa footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; font-size: 18px; }
+/* El color acompaña; el estado siempre está escrito. */
+.pedido { border-top-color: #b3261e; }
+.en_cocina { border-top-color: #b26a00; }
+.listo { border-top-color: #1f7a3f; }
+.comiendo { border-top-color: #3d5a80; }
+.pago { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 10px; border-top: 1px solid #ece8df; }
+.pago > span { width: 100%; font-weight: 600; }
+.cancelar { min-height: 44px; border: 0; background: none; text-decoration: underline; cursor: pointer; }
+.camino { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: #fff; border: 1px solid #ddd8cd; }
+.camino h3 { margin: 0; font-size: 17px; }
+.camino select { min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid #b9b3a6; background: #fff; }
+
+.qrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.qr { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border: 1px dashed #8e897f; background: #fff; text-align: center; break-inside: avoid; }
+.qr strong { font-family: var(--font-serif), serif; font-size: 24px; line-height: 1; }
+.qr svg { width: 100%; max-width: 200px; }
+.qr b { font-size: 26px; }
+.qr span { font-size: 14px; }
+@media print {
+  .qrs, .qrs * { visibility: visible !important; }
+  .qrs { position: absolute; left: 0; top: 0; width: 100%; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+}
+
+@keyframes poner { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
+@keyframes aviso { 50% { box-shadow: 0 0 0 7px rgba(31, 122, 63, 0.22); } }
+@keyframes avisoNuevo { 50% { box-shadow: 0 0 0 7px rgba(179, 38, 30, 0.18); } }
+.mesa { animation: poner 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.mesa.listo { animation: poner 0.45s backwards, aviso 1.6s 0.5s ease-in-out infinite; }
+.mesa.pedido { animation: poner 0.45s backwards, avisoNuevo 1.6s 0.5s ease-in-out infinite; }
+.pago { animation: poner 0.3s both; }
+/* Todas las mesas de un vistazo: oscura = ocupada. */
+.plano { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.plano > * { display: grid; place-items: center; align-content: center; min-height: 72px; border: 2px solid #a9c7af; border-radius: 12px; background: #e8f0e6; color: #2f5b2a; font: inherit; font-size: 14px; font-weight: 600; }
+.plano button { border-color: #1a1a1a; background: #1a1a1a; color: #fff; cursor: pointer; }
+.plano b { font-size: 24px; line-height: 1.1; }

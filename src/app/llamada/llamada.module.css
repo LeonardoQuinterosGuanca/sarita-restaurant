@@ -1,0 +1,51 @@
+.pantalla { --e: 1; max-width: 620px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; background: #0f0e0d; }
+.grande { --e: 1.2; }
+.pantalla svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.cabecera { display: flex; align-items: center; gap: 10px; padding: 12px; }
+.cabecera a { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; color: #f2f0eb; }
+.cabecera a:hover { background: #2a2826; }
+.cabecera div { flex: 1; min-width: 0; }
+.cabecera h1 { margin: 0; font-family: var(--font-serif), serif; font-size: 22.4px; font-weight: 600; line-height: 1.05; }
+.cabecera span { font-size: calc(14px * var(--e)); color: #c9c4b9; }
+.cabecera time { padding-right: 8px; font-size: 18px; font-variant-numeric: tabular-nums; color: #e8d3a2; }
+
+.centro { display: flex; flex-direction: column; align-items: center; padding: 18px 20px 8px; text-align: center; }
+.circulo {
+  --nivel: 0;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #2a2826;
+  color: #e8d3a2;
+  transition: background 0.25s, color 0.25s;
+}
+.circulo svg { width: 52px; height: 52px; stroke-width: 1.5; }
+.habla { background: #e8d3a2; color: #1c1710; cursor: pointer; animation: hablar 1.5s ease-in-out infinite; }
+.escucha { background: #23402a; color: #cdeccb; box-shadow: 0 0 0 calc(4px + var(--nivel) * 34px) rgba(143, 191, 138, 0.28); transition: box-shadow 0.08s linear; }
+.conectando, .piensa { animation: pensar 1.2s ease-in-out infinite; }
+.estado { margin: 26px 0 0; font-size: calc(21px * var(--e)); font-weight: 600; }
+.ayuda { margin: 6px 0 0; max-width: 34ch; font-size: calc(16px * var(--e)); line-height: 1.45; color: #c9c4b9; }
+
+.charla { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px 14px; }
+.mio, .suyo { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: calc(17px * var(--e)); line-height: 1.4; overflow-wrap: anywhere; }
+.mio { align-self: flex-end; background: #f2e6cb; color: #1c1710; }
+.suyo { align-self: flex-start; background: #24221f; }
+.mio p, .suyo p { margin: 0; }
+.suyo a { display: block; margin-top: 10px; padding: 11px 16px; border-radius: 12px; background: #f2f0eb; color: #111; font-weight: 700; text-align: center; text-decoration: none; }
+
+.pie { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); }
+.boton { width: 100%; max-width: 380px; min-height: 60px; border: 0; border-radius: 30px; background: #f2f0eb; color: #111; font-size: calc(19px * var(--e)); font-weight: 700; cursor: pointer; transition: transform 0.15s; }
+.boton:active { transform: scale(0.97); }
+.boton:disabled { opacity: 0.5; }
+.cortar { background: #b3321f; color: #fff; }
+.telefono { min-height: 44px; display: flex; align-items: center; font-size: calc(16px * var(--e)); color: #f2f0eb; }
+.error { width: 100%; margin: 0; padding: 12px 14px; border-radius: 12px; background: #3a1a15; color: #ffd0c6; font-size: calc(16px * var(--e)); }
+.pantalla button:focus-visible, .pantalla a:focus-visible { outline: 3px solid #e8d3a2; outline-offset: 3px; }
+
+@keyframes hablar { 50% { box-shadow: 0 0 0 16px rgba(232, 211, 162, 0.18); } }
+@keyframes pensar { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .pantalla * { animation: none !important; } }
