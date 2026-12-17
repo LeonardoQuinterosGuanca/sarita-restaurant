@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Accesos from "./Accesos";
 import { api, json } from "./api";
 import s from "./admin.module.css";
 
 type PaginaInicio = { quienes: string; fotos: string[] };
-type Todo = { local: Record<string, string | number>; cobro: Record<string, string>; pagina: PaginaInicio; claveMozo: boolean };
+type Todo = { local: Record<string, string | number>; cobro: Record<string, string>; pagina: PaginaInicio };
 type Campo = { k: string; titulo: string; ayuda?: string; ejemplo?: string; numero?: boolean };
 type Aviso = { ok: boolean; texto: string };
 
@@ -44,25 +45,6 @@ function Campos({ grupo, titulo, bajada, campos, inicial }: { grupo: string; tit
           <input value={f[c.k]} placeholder={c.ejemplo} inputMode={c.numero ? "numeric" : undefined} maxLength={120} onChange={(e) => setF({ ...f, [c.k]: c.numero ? e.target.value.replace(/\D/g, "") : e.target.value })} />
         </label>
       ))}
-    </Tarjeta>
-  );
-}
-
-function ClaveMozos({ hay }: { hay: boolean }) {
-  const [clave, setClave] = useState("");
-  const [aviso, setAviso] = useState<Aviso | null>(null);
-  async function guardar() {
-    const r = await mandar({ claveMozo: clave }, "Clave guardada. Los mozos tienen que entrar de nuevo.");
-    if (r.ok) setClave("");
-    setAviso(r);
-  }
-  return (
-    <Tarjeta titulo="Mozos" bajada="Entran desde “Espacio mozos”, al pie de la página, con su nombre y esta clave. Solo pueden cargar pedidos y marcar los servidos." aviso={aviso} boton="Guardar clave" alGuardar={() => void guardar()}>
-      <label className={s.campo}>
-        {hay ? "Cambiar la clave" : "Poné una clave"}
-        <span className={s.ayudaCampo}>{hay ? "Ya hay una. Cambiala si un mozo deja de trabajar." : "Todavía no hay: sin clave nadie puede entrar."} Mínimo 6 letras o números, distinta de la tuya.</span>
-        <input type="password" autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} />
-      </label>
     </Tarjeta>
   );
 }
@@ -138,7 +120,7 @@ export default function AjustesLocal() {
         { k: "cadetePago", titulo: "Lo que le pagás al cadete por envío", ayuda: "Se suma en Facturación.", numero: true },
         { k: "url", titulo: "Dirección de la página para los QR", ayuda: "Dejalo vacío hasta que la página esté publicada.", ejemplo: "https://sarita.com.ar" },
       ]} />
-      <ClaveMozos hay={d.claveMozo} />
+      <Accesos />
       <Pagina inicial={d.pagina} />
     </>
   );

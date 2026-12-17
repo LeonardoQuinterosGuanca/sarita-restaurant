@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Demasiados intentos. Esperá 15 minutos." }, { status: 429 });
   }
   const { clave } = (await request.json().catch(() => ({}))) as { clave?: string };
-  if (typeof clave !== "string" || !claveCorrecta(clave)) {
+  if (typeof clave !== "string" || !(await claveCorrecta(clave))) {
     return Response.json({ error: "Clave incorrecta." }, { status: 401 });
   }
   const res = NextResponse.json({ ok: true });

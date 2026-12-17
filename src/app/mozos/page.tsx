@@ -103,12 +103,12 @@ export default function Mozos() {
 }
 
 function Entrar({ listo }: { listo: () => Promise<void> }) {
-  const [nombre, setNombre] = useState("");
+  const [usuario, setUsuario] = useState("");
   const [clave, setClave] = useState("");
   const [error, setError] = useState("");
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
-    const r = await pedirA("/api/mozo", "POST", { nombre, clave });
+    const r = await pedirA("/api/mozo", "POST", { usuario, clave });
     if (r.ok) await listo();
     else setError(r.d.error ?? "No se pudo entrar.");
   }
@@ -118,8 +118,8 @@ function Entrar({ listo }: { listo: () => Promise<void> }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-letras.png" alt="Sarita" />
         <h1 className={s.titulo}>Espacio mozos</h1>
-        <label>Tu nombre<input value={nombre} maxLength={30} autoComplete="given-name" onChange={(e) => setNombre(e.target.value)} /></label>
-        <label>Clave de los mozos<input type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} /></label>
+        <label>Usuario<input value={usuario} maxLength={30} autoComplete="username" autoCapitalize="none" onChange={(e) => setUsuario(e.target.value)} /></label>
+        <label>Contraseña<input type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} /></label>
         {error && <p className={s.error} role="alert">{error}</p>}
         <button type="submit" className={s.principal}>Entrar</button>
         <Link href="/">Volver a la página</Link>

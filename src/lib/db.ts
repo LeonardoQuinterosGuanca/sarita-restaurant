@@ -138,6 +138,12 @@ agregarColumna("pedidos", "cadete_pago", "INTEGER NOT NULL DEFAULT 0");
 agregarColumna("pedidos", "direccion", "TEXT");
 db.exec("CREATE TABLE IF NOT EXISTS mesas (numero INTEGER PRIMARY KEY, codigo TEXT NOT NULL UNIQUE)");
 agregarColumna("mesas", "escaneada", "INTEGER NOT NULL DEFAULT 0");          // cuándo escanearon el QR (0 = nadie)
+db.exec("CREATE TABLE IF NOT EXISTS mozos (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL UNIQUE COLLATE NOCASE, clave_hash TEXT NOT NULL)");
+// Antes había una sola clave para todos: queda como el usuario "mozo".
+db.exec(`
+  INSERT OR IGNORE INTO mozos (usuario, clave_hash) SELECT 'mozo', valor FROM ajustes WHERE clave = 'mozo_clave';
+  DELETE FROM ajustes WHERE clave = 'mozo_clave';
+`);
 db.exec("CREATE TABLE IF NOT EXISTS mozo_sesiones (token_hash TEXT PRIMARY KEY, nombre TEXT NOT NULL, creada INTEGER NOT NULL)");
 
 // Códigos de ingreso que da el mostrador (cliente que cambió de celular o perdió la sesión).

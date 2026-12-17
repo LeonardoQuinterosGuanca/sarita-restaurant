@@ -1,4 +1,4 @@
-// Panel de mozos: entran con la clave que pone el dueño en Ajustes.
+// Panel de mozos: cada uno entra con el usuario y la contraseña que pone el dueño en Ajustes.
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { claveCoincide, huellaClave } from "./clave";
@@ -7,23 +7,39 @@ import { db } from "./db";
 export const COOKIE_MOZO = "sarita_mozo";
 const DOCE_HORAS = 12 * 60 * 60_000;
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
-const huella = () => (db.prepare("SELECT valor FROM ajustes WHERE clave = 'mozo_clave'").get() as { valor: string } | undefined)?.valor;
-export const hayClaveMozo = () => !!huella();
 
-export async function guardarClaveMozo(clave: unknown) {
-  if (typeof clave !== "string" || clave.trim().length < 6) return { error: "La clave de los mozos tiene que tener 6 letras o números, como mínimo." };
-  db.prepare("INSERT INTO ajustes (clave, valor) VALUES ('mozo_clave', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor").run(await huellaClave(clave.trim()));
-  db.prepare("DELETE FROM mozo_sesiones").run(); // con la clave nueva entran todos de nuevo
+export const listarMozos = () => db.prepare("SELECT id, usuario FROM mozos ORDER BY usuario").all() as { id: number; usuario: string }[];
+
+// Sin id = mozo nuevo. Al editar, la contraseña vacía deja la que ya tenía.
+export async function guardarMozo(b: { id?: unknown; usuario?: unknown; clave?: unknown }) {
+  const usuario = typeof b.usuario === "string" ? b.usuario.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 30) : "";
+  const clave = typeof b.clave === "string" ? b.clave.trim() : "";
+  const antes = b.id ? listarMozos().find((m) => m.id === Number(b.id)) : undefined;
+  if (b.id && !antes) return { error: "Ese mozo ya no está." };
+  if (usuario.length < 2) return { error: "Escribí el usuario (al menos 2 letras)." };
+  if (clave ? clave.length < 6 : !antes) return { error: "La contraseña tiene que tener 6 letras o números, como mínimo." };
+  if (listarMozos().some((m) => m.usuario.toLowerCase() === usuario.toLowerCase() && m.id !== antes?.id)) return { error: "Ya hay un mozo con ese usuario." };
+  const huella = clave ? await huellaClave(clave) : null;
+  if (antes) {
+    db.prepare("UPDATE mozos SET usuario = ?, clave_hash = COALESCE(?, clave_hash) WHERE id = ?").run(usuario, huella, antes.id);
+    db.prepare("DELETE FROM mozo_sesiones WHERE nombre = ? COLLATE NOCASE").run(antes.usuario); // entra de nuevo con los datos nuevos
+  } else db.prepare("INSERT INTO mozos (usuario, clave_hash) VALUES (?, ?)").run(usuario, huella);
   return { ok: true as const };
 }
 
-export async function entrarMozo(nombre: unknown, clave: unknown) {
-  const n = typeof nombre === "string" ? nombre.replace(/[<>]/g, "").trim().slice(0, 30) : "";
-  if (n.length < 2) return { error: "Escribí tu nombre." };
-  if (!hayClaveMozo()) return { error: "El dueño todavía no puso la clave de los mozos. Se carga en Ajustes." };
-  if (typeof clave !== "string" || !(await claveCoincide(clave.trim(), huella()))) return { error: "Clave incorrecta." };
+export function borrarMozo(id: number) {
+  const m = listarMozos().find((x) => x.id === id);
+  if (!m) return { error: "Ese mozo ya no está." };
+  db.prepare("DELETE FROM mozos WHERE id = ?").run(id);
+  db.prepare("DELETE FROM mozo_sesiones WHERE nombre = ? COLLATE NOCASE").run(m.usuario);
+  return { ok: true as const };
+}
+
+export async function entrarMozo(usuario: unknown, clave: unknown) {
+  const m = db.prepare("SELECT usuario, clave_hash FROM mozos WHERE usuario = ?").get(typeof usuario === "string" ? usuario.trim() : "") as { usuario: string; clave_hash: string } | undefined;
+  if (typeof clave !== "string" || !(await claveCoincide(clave.trim(), m?.clave_hash)) || !m) return { error: "El usuario o la contraseña no coinciden. Los pone el dueño en Ajustes." };
   const token = randomBytes(32).toString("base64url");
-  db.prepare("INSERT INTO mozo_sesiones (token_hash, nombre, creada) VALUES (?, ?, ?)").run(hash(token), n, Date.now());
+  db.prepare("INSERT INTO mozo_sesiones (token_hash, nombre, creada) VALUES (?, ?, ?)").run(hash(token), m.usuario, Date.now());
   return { ok: true as const, token };
 }
 
@@ -45,4 +61,4 @@ export function cuentaSalon() {
   return db.prepare("SELECT id, estado FROM clientes WHERE telefono = 'salon'").get() as { id: number; estado: "frecuente" };
 }
 
-export const noEsMozo = () => Response.json({ error: "Entrá con la clave de los mozos." }, { status: 401 });
+export const noEsMozo = () => Response.json({ error: "Entrá con tu usuario de mozo." }, { status: 401 });
